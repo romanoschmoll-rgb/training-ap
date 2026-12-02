@@ -1,21 +1,20 @@
-DC Hunters v31 – Gemeinschaftsspiele & Design
+DC Hunters v32 – fairer „Jeder gegen jeden“-Spielplan
 
-NEU GEMEINSCHAFTSSPIELE:
-- Kein Ergebnis (2:0/2:1) mehr.
-- Anzahl der Spiele auswählen: jedes Spiel kostet 0,50 EUR je Teilnehmer.
-- Alle Vereinsmitglieder UND Gäste auswählen, auch abwesende Spieler.
-- Aktionen Anwesende / Alle / Keine.
-- Sofortige Kostenvorschau mit Betrag pro Person und gesamt.
-- Speichern, Archiv, Wiederöffnen und PDF verwenden die Spielanzahl.
-- Vorhandene v30-Einträge werden zum bisherigen Preis beibehalten.
+Neu im Training:
+1. Anwesende auswählen.
+2. „Direkt mit Einzel“ oder „Zuerst Doppel“ drücken.
+3. Ergebnisse eintragen. Danach „Nächste Einzel auslosen“ klicken.
+4. Jede Einzelpaarung wird maximal einmal ausgelost. Fortschritt 0/N wird angezeigt.
+5. Spieler mit weniger Einsätzen und längeren Pausen werden bevorzugt.
+6. Sobald ein Automat frei ist, kann dort ein neues, noch fehlendes Einzel starten.
+7. Wenn nur zwei Spieler frei sind, die gegeneinander bereits gespielt haben,
+   muss auf andere Spieler gewartet werden. Die App erklärt diesen Fall.
+8. Die Teilnehmer können bei Zu-/Abgängen bewusst aktualisiert werden.
+9. Alte Ergebnisse, Abrechnung, Mannschaftskasse, Gemeinschaftsspiele,
+   Freundschaftsspiele, Archiv und PDF bleiben erhalten.
 
-NEUES DESIGN:
-- Modernes Dunkelblau/Gold mit grünen Akzenten.
-- Schnellnavigation, aufgeräumte Karten, klarere Bedienung und größere Kostenanzeige.
-- Optimiert für Handy und Tablet.
+Bei 6 Spielern: 15 verschiedene Einzel. Doppel zum Einstieg zählt nicht zu
+ diesen 15 Einzelpaarungen.
 
-Nicht verändert: Spielpaarungen, Trainingsauslosung, Einzel-/Doppel-Kosten,
-Zahlungs-/Mannschaftskassenlogik, Freundschaftsspiele und lokale Speicherschlüssel.
-
-GitHub: ZIP auspacken und alle enthaltenen Dateien hochladen/ersetzen.
-Oben muss danach v31 stehen. Daten nicht löschen.
+GitHub: alle Dateien der ZIP-Datei hochladen/ersetzen. Anzeige oben: v32.
+Hinweis: Daten werden weiterhin nur je Gerät lokal gespeichert.
