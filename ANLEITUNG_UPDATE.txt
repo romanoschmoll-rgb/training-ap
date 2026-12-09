@@ -1,10 +1,13 @@
-DC Hunters v34 – Einzeln pro Automat weiterspielen
+DC Hunters v35 – Übersichtliches Training ohne doppelte Paarungen
 
-NEU:
-- Jeder Automat hat seinen eigenen Status und eine eigene Auslosen-Schaltfläche.
-- Wenn z. B. Automat 1 fertig ist, kann dort sofort neu ausgelost werden, während Automat 2 spielt.
-- Ein bereits belegter Spieler wird nicht für ein zweites offenes Spiel ausgewählt.
-- Bei vier Spielern kann es passieren, dass nur die beiden eben gegeneinander spielenden Spieler frei sind. Dann gibt es noch keine neue einzigartige Jeder-gegen-jeden-Paarung. Optional könnt ihr ein Zusatz-Einzel als Wiederholung spielen, ohne den Spielplan künstlich zu vervollständigen. Es zählt für die Statistik und Abrechnung.
-- Alle bisherigen Ergebnisse, die Durchgangs-Funktion, Zahlungsdaten, Archiv und Freundschaftsspiel bleiben erhalten.
+– Zwei klare Automatenkarten: Wer spielt? Ergebnis eintragen? Oder Automat frei?
+– Neue Einzel auslosen, sobald ein Automat frei wird.
+– Kein Zusatz-Einzel als Wiederholung mehr während eines Durchgangs.
+– Jede Paarung zählt pro Durchgang einmal; erst nach Abschluss startet Durchgang 2, 3 usw.
+– Falls die einzig freien Spieler bereits gegeneinander gespielt haben, zeigt die App „Warten“ an.
+– Beendete Spiele stehen einklappbar im Spielverlauf statt zwischen den aktiven Spielen.
+– Vorhandene Ergebnisse, gespeicherte Trainingstage, Zahlungen und Gemeinschaftsspiele bleiben erhalten.
+– Bisherige Zusatzspiele aus v34 bleiben historisch erhalten und werden für den Spielplan mitgezählt, wenn sie zu den aktiven Teilnehmern gehörten.
+– Keine Änderungen an der Freundschaftsspielansicht oder an den Speicher-Schlüsseln.
 
-Alle Dateien aus dem ZIP ins GitHub-Repository hochladen/ersetzen und auf v34 achten.
+Github: ZIP entpacken und alle Dateien hochladen/ersetzen. Oben muss v35 erscheinen.
