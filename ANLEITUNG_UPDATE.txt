@@ -1,14 +1,13 @@
-DC Hunters v36 – Weihnachtsedition
+DC Hunters v37 – Weihnachtsmodus repariert
 
-Neu:
-- Zuschaltbarer Weihnachtsmodus nur für die Oberfläche
-- Deaktivierbar per Button unter der Hauptnavigation
-- Leichte Schneeflocken im Hintergrund
-- Festliche Farben in Rot, Grün und Gold
-- Weihnachtliche Kopfzeile
+Fehler aus v36 behoben:
+- Weihnachts-Schalter war aus Versehen innerhalb einer anderen Funktion definiert und konnte nicht reagieren.
+- Schneeschicht hatte eine dauerhaft unsichtbare CSS-Klasse.
 
-Wichtig:
-- Keine Änderung an Spielregeln, Auslosung, Archiv, Statistik oder Abrechnung
-- Einstellung wird pro Gerät im Browser gespeichert
+Die Weihnachtsedition ist beim ersten Besuch automatisch eingeschaltet.
+Mit „Weihnachtsmodus deaktivieren“ lässt sie sich jederzeit ausschalten.
+Der Wunsch wird auf dem jeweiligen Gerät gespeichert.
 
-Wenn euch das Theme nicht gefällt, einfach auf „Weihnachtsmodus deaktivieren“ tippen.
+Nur Optik: Keine Änderung an der Auslosung, Spielregeln, Statistik, Abrechnung oder Speicherung.
+
+Update: Alle Dateien in GitHub ersetzen, dann oben Version v37 überprüfen.

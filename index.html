@@ -788,7 +788,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 /* v36 – saisonales Weihnachts-Theme, rein visuell und abschaltbar */
 .snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:120;opacity:0;transition:opacity .25s ease}
 .snow-layer.active{opacity:1}
-.snowflake{position:absolute;top:-12vh;color:rgba(255,255,255,.92);text-shadow:0 0 8px rgba(255,255,255,.65);animation-name:snow-fall;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform,opacity;user-select:none}
+.snowflake{position:absolute;top:-12vh;color:rgba(75,132,174,.75);text-shadow:0 0 6px rgba(255,255,255,.8);animation-name:snow-fall;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform,opacity;user-select:none}
 @keyframes snow-fall{0%{transform:translate3d(0,-12vh,0) rotate(0deg);opacity:0}8%{opacity:.95}100%{transform:translate3d(var(--drift,25px),112vh,0) rotate(360deg);opacity:.15}}
 .season-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:-4px 0 16px;border:1px solid #d8e2ea;border-radius:18px;background:rgba(255,255,255,.88);box-shadow:var(--shadow)}
 .season-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -824,11 +824,13 @@ body.christmas .community-rate{background:linear-gradient(135deg,#fff6dc,#f7e8b0
 @media(max-width:760px){.season-toolbar{flex-direction:column;align-items:stretch;padding:12px}.season-copy{gap:4px}#christmasToggle{width:100%}.snowflake{font-size:14px!important}}
 @media print{.season-toolbar,.snow-layer{display:none!important}body.christmas header::before,body.christmas .brand-title::after{display:none!important}}
 
+
+@media (prefers-reduced-motion: reduce){.snow-layer{display:none!important}}
 </style>
 </head>
 <body>
-<div id="snowLayer" class="snow-layer hidden" aria-hidden="true"></div>
-<header><img src="apple-touch-icon.png" alt="DC Hunters Logo"><div class="brand-text"><div class="brand-title">DC Hunters <span class="version">v36</span></div><div class="brand-subtitle">TRAINING · SPIELE · VEREINSKASSE</div></div></header>
+<div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+<header><img src="apple-touch-icon.png" alt="DC Hunters Logo"><div class="brand-text"><div class="brand-title">DC Hunters <span class="version">v37</span></div><div class="brand-subtitle">TRAINING · SPIELE · VEREINSKASSE</div></div></header>
 <main>
 <div class="app-switch no-print">
 <button id="trainingViewBtn" class="active" onclick="showAppView('training')">🎯 Training</button>
@@ -2522,51 +2524,6 @@ function loadFriendlyArchive(i){
  persistFriendly();
 
  
-const CHRISTMAS_KEY="dc-hunters-christmas-theme";
-let christmasMode=false;
-function buildSnowflakes(){
- const snowLayer=document.getElementById("snowLayer");
- if(!snowLayer||snowLayer.dataset.ready==="1")return;
- const count=window.innerWidth<700?16:26;
- const glyphs=["❄","✦","❅"];
- for(let i=0;i<count;i++){
-  const flake=document.createElement("span");
-  flake.className="snowflake";
-  flake.textContent=glyphs[i%glyphs.length];
-  flake.style.left=(Math.random()*100).toFixed(2)+"%";
-  flake.style.fontSize=(Math.random()*14+12).toFixed(0)+"px";
-  flake.style.animationDuration=(Math.random()*8+10).toFixed(2)+"s";
-  flake.style.animationDelay=(-Math.random()*18).toFixed(2)+"s";
-  flake.style.setProperty("--drift",((Math.random()*90)-45).toFixed(0)+"px");
-  flake.style.opacity=(Math.random()*.55+.35).toFixed(2);
-  snowLayer.appendChild(flake);
- }
- snowLayer.dataset.ready="1";
-}
-function applyChristmasMode(active){
- christmasMode=!!active;
- document.body.classList.toggle("christmas",christmasMode);
- const snowLayer=document.getElementById("snowLayer");
- if(christmasMode){
-  buildSnowflakes();
-  if(snowLayer)snowLayer.classList.add("active");
- }else if(snowLayer){
-  snowLayer.classList.remove("active");
- }
- const btn=document.getElementById("christmasToggle");
- if(btn){
-  btn.textContent=christmasMode?"🎄 Weihnachtsmodus deaktivieren":"🎄 Weihnachtsmodus aktivieren";
-  btn.className=christmasMode?"secondary":"light";
- }
- try{localStorage.setItem(CHRISTMAS_KEY,christmasMode?"1":"0")}catch(e){}
-}
-function toggleChristmasMode(){applyChristmasMode(!christmasMode)}
-function initChristmasMode(){
- let saved="0";
- try{saved=localStorage.getItem(CHRISTMAS_KEY)||"0"}catch(e){}
- applyChristmasMode(saved==="1");
-}
-
 renderFriendlyRoster();
  fDate.value=friendly.meta.date||todayISO();
  fLeague.value=friendly.meta.league||"A";
@@ -2621,6 +2578,51 @@ function friendlyPdfLines(){
  return lines;
 }
 async function exportFriendlyPDF(){if(!friendly.fixtures.length){alert("Bitte zuerst einen Spielplan erstellen.");return}persistFriendly();await createSimplePDF(friendlyPdfLines(),"DC_Hunters_Freundschaft_"+(fDate.value||todayISO())+".pdf")}
+
+const CHRISTMAS_KEY="dc-hunters-christmas-theme";
+let christmasMode=false;
+function buildSnowflakes(){
+ const snowLayer=document.getElementById("snowLayer");
+ if(!snowLayer||snowLayer.dataset.ready==="1")return;
+ const count=window.innerWidth<700?16:26;
+ const glyphs=["❄","✦","❅"];
+ for(let i=0;i<count;i++){
+  const flake=document.createElement("span");
+  flake.className="snowflake";
+  flake.textContent=glyphs[i%glyphs.length];
+  flake.style.left=(Math.random()*100).toFixed(2)+"%";
+  flake.style.fontSize=(Math.random()*14+12).toFixed(0)+"px";
+  flake.style.animationDuration=(Math.random()*8+10).toFixed(2)+"s";
+  flake.style.animationDelay=(-Math.random()*18).toFixed(2)+"s";
+  flake.style.setProperty("--drift",((Math.random()*90)-45).toFixed(0)+"px");
+  flake.style.opacity=(Math.random()*.55+.35).toFixed(2);
+  snowLayer.appendChild(flake);
+ }
+ snowLayer.dataset.ready="1";
+}
+function applyChristmasMode(active){
+ christmasMode=!!active;
+ document.body.classList.toggle("christmas",christmasMode);
+ const snowLayer=document.getElementById("snowLayer");
+ if(christmasMode){
+  buildSnowflakes();
+  if(snowLayer)snowLayer.classList.add("active");
+ }else if(snowLayer){
+  snowLayer.classList.remove("active");
+ }
+ const btn=document.getElementById("christmasToggle");
+ if(btn){
+  btn.textContent=christmasMode?"🎄 Weihnachtsmodus deaktivieren":"🎄 Weihnachtsmodus aktivieren";
+  btn.className=christmasMode?"secondary":"light";
+ }
+ try{localStorage.setItem(CHRISTMAS_KEY,christmasMode?"1":"0")}catch(e){}
+}
+function toggleChristmasMode(){applyChristmasMode(!christmasMode)}
+function initChristmasMode(){
+ let saved="1";
+ try{const stored=localStorage.getItem(CHRISTMAS_KEY);if(stored!==null)saved=stored}catch(e){}
+ applyChristmasMode(saved==="1");
+}
 
 function renderAll(){renderPlayers();renderRounds();renderCommunityGames();renderBilling();renderTrainingPlan();renderHistory();renderLongTermRanking();renderFriendlyRoster();renderFriendly();renderFriendlyArchive()}
 
