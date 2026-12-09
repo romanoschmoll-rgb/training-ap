@@ -1,13 +1,14 @@
-DC Hunters v35 – Übersichtliches Training ohne doppelte Paarungen
+DC Hunters v36 – Weihnachtsedition
 
-– Zwei klare Automatenkarten: Wer spielt? Ergebnis eintragen? Oder Automat frei?
-– Neue Einzel auslosen, sobald ein Automat frei wird.
-– Kein Zusatz-Einzel als Wiederholung mehr während eines Durchgangs.
-– Jede Paarung zählt pro Durchgang einmal; erst nach Abschluss startet Durchgang 2, 3 usw.
-– Falls die einzig freien Spieler bereits gegeneinander gespielt haben, zeigt die App „Warten“ an.
-– Beendete Spiele stehen einklappbar im Spielverlauf statt zwischen den aktiven Spielen.
-– Vorhandene Ergebnisse, gespeicherte Trainingstage, Zahlungen und Gemeinschaftsspiele bleiben erhalten.
-– Bisherige Zusatzspiele aus v34 bleiben historisch erhalten und werden für den Spielplan mitgezählt, wenn sie zu den aktiven Teilnehmern gehörten.
-– Keine Änderungen an der Freundschaftsspielansicht oder an den Speicher-Schlüsseln.
+Neu:
+- Zuschaltbarer Weihnachtsmodus nur für die Oberfläche
+- Deaktivierbar per Button unter der Hauptnavigation
+- Leichte Schneeflocken im Hintergrund
+- Festliche Farben in Rot, Grün und Gold
+- Weihnachtliche Kopfzeile
 
-Github: ZIP entpacken und alle Dateien hochladen/ersetzen. Oben muss v35 erscheinen.
+Wichtig:
+- Keine Änderung an Spielregeln, Auslosung, Archiv, Statistik oder Abrechnung
+- Einstellung wird pro Gerät im Browser gespeichert
+
+Wenn euch das Theme nicht gefällt, einfach auf „Weihnachtsmodus deaktivieren“ tippen.

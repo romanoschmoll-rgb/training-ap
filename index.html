@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<title>DC Hunters</title>
+<title>DC Hunters – Weihnachtsedition</title>
 <style>
 :root{
  --bg:#eef3f7;--card:#fff;--dark:#172f49;--dark2:#224768;--gold:#d7a62b;
@@ -784,14 +784,62 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
  .machine-player-select{font-size:14px!important}
  .compact-history-game{padding:10px 0}
 }
+
+/* v36 – saisonales Weihnachts-Theme, rein visuell und abschaltbar */
+.snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:120;opacity:0;transition:opacity .25s ease}
+.snow-layer.active{opacity:1}
+.snowflake{position:absolute;top:-12vh;color:rgba(255,255,255,.92);text-shadow:0 0 8px rgba(255,255,255,.65);animation-name:snow-fall;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform,opacity;user-select:none}
+@keyframes snow-fall{0%{transform:translate3d(0,-12vh,0) rotate(0deg);opacity:0}8%{opacity:.95}100%{transform:translate3d(var(--drift,25px),112vh,0) rotate(360deg);opacity:.15}}
+.season-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:-4px 0 16px;border:1px solid #d8e2ea;border-radius:18px;background:rgba(255,255,255,.88);box-shadow:var(--shadow)}
+.season-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.season-copy strong{font-size:14px;color:#1d3950}
+.season-copy span{font-size:12px;color:#66798b;line-height:1.4}
+#christmasToggle{min-height:44px;padding:10px 14px;white-space:nowrap;font-size:14px}
+body.christmas{background:radial-gradient(circle at 10% -10%,rgba(255,255,255,.96),transparent 24%),radial-gradient(circle at 92% 0%,rgba(255,238,196,.7),transparent 26%),linear-gradient(180deg,#eef4fb 0%,#edf2f8 45%,#e9eef5 100%)}
+body.christmas header{background:linear-gradient(115deg,#17314d 0%,#8e1e2e 52%,#204537 100%);overflow:hidden;border-bottom-color:#efd98a}
+body.christmas header::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:radial-gradient(circle at 10px 12px,#fff 8px,transparent 9px) 0 0/42px 18px repeat-x,linear-gradient(#fff,#f6fbff);box-shadow:0 2px 5px rgba(255,255,255,.55)}
+body.christmas header::after{height:4px;background:linear-gradient(90deg,#c0273d,#ffe7a0 48%,#1f7b57)}
+body.christmas .brand-title::after{content:" 🎄";font-size:.9em}
+body.christmas .brand-subtitle{letter-spacing:.16em;color:#f6efcf}
+body.christmas .version{background:rgba(255,245,208,.16);border-color:rgba(255,239,191,.32);color:#fff1b7}
+body.christmas .season-toolbar{background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(248,251,255,.9));border-color:#e4d6a8}
+body.christmas .season-copy strong{color:#8c1f30}
+body.christmas .season-copy span{color:#5a6c7b}
+body.christmas #christmasToggle{background:linear-gradient(135deg,#b4283e,#8f1e31);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 18px rgba(140,31,48,.22)}
+body.christmas .card{border-color:#e3e7ef;box-shadow:0 12px 34px rgba(20,43,68,.08)}
+body.christmas h2::after{background:linear-gradient(90deg,#b72c42,#f2d98a,#2b8b63)}
+body.christmas button.primary{background:linear-gradient(135deg,#c62f47,#e2b14c);color:#fff9ec;box-shadow:0 4px 14px rgba(163,42,60,.22)}
+body.christmas button.secondary{background:linear-gradient(125deg,#295f48,#1d4736);color:#fff}
+body.christmas button.light,body.christmas button.tab{background:#f4f6f9;border-color:#d8dde5;color:#2c4b63}
+body.christmas .app-switch .active{background:linear-gradient(145deg,#96253a,#1f4c3c);color:#fff}
+body.christmas .pill{background:linear-gradient(135deg,#f4d77f,#e4b64d);color:#563e07}
+body.christmas .badge{background:#edf3fa;color:#425f7a}
+body.christmas .machine-tile.free{background:#f5fcf7;border-color:#b6dbc7;box-shadow:inset 0 4px #3f976b,0 5px 16px rgba(20,43,68,.04)}
+body.christmas .machine-tile.busy{background:#fff9f1;border-color:#e7ca86;box-shadow:inset 0 4px #c4344b,0 5px 16px rgba(20,43,68,.04)}
+body.christmas .status-top.open,body.christmas .round-state.open,body.christmas .game-status.open{background:#fff0c0;color:#704d00}
+body.christmas .status-top.done,body.christmas .round-state.done,body.christmas .game-status.done{background:#dff3e8;color:#1f6c45}
+body.christmas .community-total-panel{background:linear-gradient(135deg,#8f2032,#c4364d);color:#fff;border-color:#a12a3f}
+body.christmas .community-total-panel .small{color:#f8e6ea}
+body.christmas .community-rate{background:linear-gradient(135deg,#fff6dc,#f7e8b0);border-color:#ead080}
+@media(max-width:760px){.season-toolbar{flex-direction:column;align-items:stretch;padding:12px}.season-copy{gap:4px}#christmasToggle{width:100%}.snowflake{font-size:14px!important}}
+@media print{.season-toolbar,.snow-layer{display:none!important}body.christmas header::before,body.christmas .brand-title::after{display:none!important}}
+
 </style>
 </head>
 <body>
-<header><img src="apple-touch-icon.png" alt="DC Hunters Logo"><div class="brand-text"><div class="brand-title">DC Hunters <span class="version">v35</span></div><div class="brand-subtitle">TRAINING · SPIELE · VEREINSKASSE</div></div></header>
+<div id="snowLayer" class="snow-layer hidden" aria-hidden="true"></div>
+<header><img src="apple-touch-icon.png" alt="DC Hunters Logo"><div class="brand-text"><div class="brand-title">DC Hunters <span class="version">v36</span></div><div class="brand-subtitle">TRAINING · SPIELE · VEREINSKASSE</div></div></header>
 <main>
 <div class="app-switch no-print">
 <button id="trainingViewBtn" class="active" onclick="showAppView('training')">🎯 Training</button>
 <button id="friendlyViewBtn" onclick="showAppView('friendly')">🤝 Freundschaftsspiel</button>
+</div>
+<div class="season-toolbar no-print">
+  <div class="season-copy">
+    <strong>🎄 Weihnachtsmodus</strong>
+    <span>Nur Oberfläche – Spielregeln und Daten bleiben unverändert.</span>
+  </div>
+  <button id="christmasToggle" class="light" type="button" onclick="toggleChristmasMode()">Weihnachtsmodus aktivieren</button>
 </div>
 <div id="trainingView">
 <nav class="quick-nav no-print" aria-label="Schnellnavigation Training">
@@ -2473,7 +2521,53 @@ function loadFriendlyArchive(i){
  friendly.fixtures=JSON.parse(JSON.stringify(x.fixtures||[]));
  persistFriendly();
 
- renderFriendlyRoster();
+ 
+const CHRISTMAS_KEY="dc-hunters-christmas-theme";
+let christmasMode=false;
+function buildSnowflakes(){
+ const snowLayer=document.getElementById("snowLayer");
+ if(!snowLayer||snowLayer.dataset.ready==="1")return;
+ const count=window.innerWidth<700?16:26;
+ const glyphs=["❄","✦","❅"];
+ for(let i=0;i<count;i++){
+  const flake=document.createElement("span");
+  flake.className="snowflake";
+  flake.textContent=glyphs[i%glyphs.length];
+  flake.style.left=(Math.random()*100).toFixed(2)+"%";
+  flake.style.fontSize=(Math.random()*14+12).toFixed(0)+"px";
+  flake.style.animationDuration=(Math.random()*8+10).toFixed(2)+"s";
+  flake.style.animationDelay=(-Math.random()*18).toFixed(2)+"s";
+  flake.style.setProperty("--drift",((Math.random()*90)-45).toFixed(0)+"px");
+  flake.style.opacity=(Math.random()*.55+.35).toFixed(2);
+  snowLayer.appendChild(flake);
+ }
+ snowLayer.dataset.ready="1";
+}
+function applyChristmasMode(active){
+ christmasMode=!!active;
+ document.body.classList.toggle("christmas",christmasMode);
+ const snowLayer=document.getElementById("snowLayer");
+ if(christmasMode){
+  buildSnowflakes();
+  if(snowLayer)snowLayer.classList.add("active");
+ }else if(snowLayer){
+  snowLayer.classList.remove("active");
+ }
+ const btn=document.getElementById("christmasToggle");
+ if(btn){
+  btn.textContent=christmasMode?"🎄 Weihnachtsmodus deaktivieren":"🎄 Weihnachtsmodus aktivieren";
+  btn.className=christmasMode?"secondary":"light";
+ }
+ try{localStorage.setItem(CHRISTMAS_KEY,christmasMode?"1":"0")}catch(e){}
+}
+function toggleChristmasMode(){applyChristmasMode(!christmasMode)}
+function initChristmasMode(){
+ let saved="0";
+ try{saved=localStorage.getItem(CHRISTMAS_KEY)||"0"}catch(e){}
+ applyChristmasMode(saved==="1");
+}
+
+renderFriendlyRoster();
  fDate.value=friendly.meta.date||todayISO();
  fLeague.value=friendly.meta.league||"A";
  fMatchNo.value=friendly.meta.no||"";
@@ -2551,6 +2645,7 @@ fLeague.onchange=()=>{
  persistFriendly();
 };
 showAppView("training");
+initChristmasMode();
 renderAll();
 
 window.addEventListener("pagehide",function(){
