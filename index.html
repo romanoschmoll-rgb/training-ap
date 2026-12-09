@@ -696,7 +696,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 }
 
 
-/* v33: the daily plan is prominent and the two start paths are easy to choose. */
+/* v34: the daily plan is prominent and the two start paths are easy to choose. */
 .training-setup{padding:9px 0 5px}
 .start-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 4px}
 .start-option{min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;border:1px solid #c9d8e6;border-radius:17px;background:#f4f8fc;color:#16364e;padding:16px;text-align:left;box-shadow:0 6px 16px rgba(10,32,55,.06);cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
@@ -721,10 +721,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .completed-archive>summary{cursor:pointer;font-weight:800;color:#1c425d;padding:8px;list-style-position:inside}
 .completed-archive .round{margin-top:12px}
 @media(max-width:620px){.start-choice{gap:9px}.start-option{padding:12px;min-height:105px}.start-option strong{font-size:14px}.plan-stat{padding:10px}.plan-stat strong{font-size:22px}}
+
+/* v34: control each dart machine independently */
+.machine-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.machine-tile{border:1px solid #d6e2eb;border-radius:16px;background:#f7fafd;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.machine-tile.busy{background:#fffaf0;border-color:#e4cc8b}
+.machine-tile.free{background:#f2fbf6;border-color:#a9d8bd}
+.machine-tile .machine-heading{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.machine-tile .machine-heading strong{color:#1b3650;font-size:16px}
+.machine-tile .machine-state{font-size:12px;font-weight:800;color:#32566c}
+.machine-tile .machine-people{color:#415e72;font-size:13px;overflow-wrap:anywhere;line-height:1.45;min-height:18px}
+.machine-tile button{width:100%;margin:1px 0;white-space:normal;min-height:42px}
+.machine-tile .machine-hint{font-size:12px;color:#526b7a;line-height:1.45}
+.quick-machine-next{display:grid;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #d9e3eb}
+.quick-machine-next button{width:100%;white-space:normal}
+@media(max-width:620px){.machine-actions-grid{grid-template-columns:1fr;gap:9px}.machine-tile{padding:12px}.machine-tile .machine-people{min-height:0}}
 </style>
 </head>
 <body>
-<header><img src="apple-touch-icon.png" alt="DC Hunters Logo"><div class="brand-text"><div class="brand-title">DC Hunters <span class="version">v33</span></div><div class="brand-subtitle">TRAINING · SPIELE · VEREINSKASSE</div></div></header>
+<header><img src="apple-touch-icon.png" alt="DC Hunters Logo"><div class="brand-text"><div class="brand-title">DC Hunters <span class="version">v34</span></div><div class="brand-subtitle">TRAINING · SPIELE · VEREINSKASSE</div></div></header>
 <main>
 <div class="app-switch no-print">
 <button id="trainingViewBtn" class="active" onclick="showAppView('training')">🎯 Training</button>
@@ -775,6 +790,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
  </div>
  <button class="roster-update" type="button" onclick="updateTrainingPlanPlayers()">Teilnehmerliste aktualisieren</button>
 </div>
+<div id="machineActionPanel" class="machine-actions-grid" aria-live="polite"></div>
 <div class="roundrobin-board" id="roundRobinBoard" aria-live="polite"></div>
 <p class="small plan-help">Die App plant jede Einzelpaarung pro Durchgang einmal. Nach dem letzten Einzel kannst du einen neuen Durchgang starten und beliebig lange weiterspielen. Ergebnisse und Zahlungen bleiben erhalten. Läuft ein Doppel länger, bleiben die übrigen Spieler auf dem freien Automaten einsatzfähig.</p>
 </section>
@@ -1235,6 +1251,7 @@ function roundRobinStatus(plan=state.trainingPlan,rounds=state.rounds){
   const people=(g.players||[]).filter(n=>roster.has(n));
   people.forEach(n=>{assigned[n]++;last[n]=seq});
   seq++;
+  if(g.extraTrainingSingle)return; // Zusatzspiel: Rechnung ja, Spielplan nein
   if((g.type||r.mode)!=='einzel'||(g.players||[]).length!==2)return;
   const [a,b]=g.players;
   if(a===b||!roster.has(a)||!roster.has(b))return;
@@ -1288,6 +1305,89 @@ function pickFairSingles(info,howMany){
  }
  return best.map(x=>x.players);
 }
+// Allow only the requested free machine to be booked. Old results stay untouched.
+function drawSinglesOnMachine(machine){
+ machine=Number(machine);
+ if(![1,2].includes(machine)||!freeMachines().includes(machine)){
+  alert('Automat '+machine+' ist noch belegt.');renderAll();return;
+ }
+ drawRound(machine);
+}
+function addExtraSingleOnMachine(machine){
+ const plan=state.trainingPlan;
+ machine=Number(machine);
+ if(!plan||![1,2].includes(machine)||!freeMachines().includes(machine)){
+  alert('Dieser Automat ist noch nicht frei.');renderAll();return;
+ }
+ const busy=activeTrainingPlayers();
+ const ready=plan.players.filter(n=>state.present[n]!==false&&!busy.has(n));
+ if(ready.length<2){alert('Für ein weiteres Einzel werden zwei freie Spieler benötigt.');return;}
+ // Only suggest a bonus match when the normal distinct pairing is not possible.
+ const info=roundRobinStatus();
+ if(info.done.size===info.total&&info.pending.size===0){
+  alert('Der Durchgang ist vollständig. Bitte den nächsten Durchgang starten.');return;
+ }
+ if(availableSinglesCandidates(info).length){
+  alert('Es gibt noch eine unterschiedliche Einzelpaarung. Nutze zuerst „Nächstes Einzel auslosen“.');renderAll();return;
+ }
+ const pair=chooseBestSinglePair(ready);
+ if(!pair)return;
+ const games=[{type:'einzel',players:pair,result:'',machine,extraTrainingSingle:true,roundRobinCycle:info.cycle}];
+ state.rounds.push({id:Math.max(Date.now(),0,...state.rounds.map(r=>Number(r.id)||0))+1,mode:'einzel',games,pauses:[]});
+ rebuildHistory();persist();renderAll();
+}
+function renderMachineActions(info){
+ const host=document.getElementById('machineActionPanel');
+ if(!host)return;
+ host.replaceChildren();
+ const plan=state.trainingPlan;
+ if(!plan)return;
+ const occupied=openGames();
+ const frees=freeMachines(),ready=nextCycleAvailablePlayers(info);
+ const unique=availableSinglesCandidates(info).length>0;
+ const complete=info.done.size===info.total&&info.pending.size===0;
+ const phase=plan.phase;
+ [1,2].forEach(machine=>{
+  const active=occupied.find(x=>x.machine===machine);
+  const tile=document.createElement('div');tile.className='machine-tile '+(active?'busy':'free');
+  const header=document.createElement('div');header.className='machine-heading';
+  const title=document.createElement('strong');title.textContent='🎯 Automat '+machine;
+  const status=document.createElement('span');status.className='machine-state';
+  status.textContent=active?'● Spiel läuft':'✓ Frei';header.append(title,status);tile.appendChild(header);
+  const people=document.createElement('div');people.className='machine-people';
+  people.textContent=active?(active.game.players||[]).join(' · '):ready.length+' freie Spieler verfügbar';
+  tile.appendChild(people);
+  if(!active){
+   const action=document.createElement('button');action.className='primary';action.type='button';
+   if(complete){
+    action.textContent='🎲 Durchgang '+(info.cycle+1)+' starten';
+    action.disabled=ready.length<2;
+    action.onclick=()=>startNextSinglesCycle(machine);
+   }else if(phase==='warmup-not-started'){
+    action.textContent='👥 Doppel auslosen';action.disabled=ready.length<4;
+    action.onclick=()=>drawRound(machine);
+   }else{
+    action.textContent='🎲 Nächstes Einzel auf Automat '+machine;
+    action.disabled=!unique;
+    action.onclick=()=>drawSinglesOnMachine(machine);
+   }
+   tile.appendChild(action);
+   if(!complete&&phase!=='warmup-not-started'&&!unique&&ready.length>=2){
+    const extra=document.createElement('button');extra.type='button';extra.className='secondary';
+    extra.textContent='🔁 Zusatz-Einzel (Wiederholung)';extra.onclick=()=>addExtraSingleOnMachine(machine);
+    tile.appendChild(extra);
+    const hint=document.createElement('div');hint.className='machine-hint';
+    hint.textContent='Diese freien Spieler hatten ihre Paarung bereits. Ein Zusatzspiel zählt für Kosten und Statistik, nicht erneut zum Jeder-gegen-jeden-Plan.';
+    tile.appendChild(hint);
+   }else if(!complete&&!unique){
+    const hint=document.createElement('div');hint.className='machine-hint';
+    hint.textContent='Noch keine passende Paarung frei. Sobald Spieler vom anderen Automaten fertig sind, kann es hier weitergehen.';
+    tile.appendChild(hint);
+   }
+  }
+  host.appendChild(tile);
+ });
+}
 function startTrainingPlan(choice){
  if(state.trainingPlan){alert("Ein Spielplan läuft bereits. Du kannst direkt mit der nächsten Auslosung weitermachen.");return;}
  const names=shufflePlayers(allPlayers().filter(n=>state.present[n]!==false));
@@ -1313,7 +1413,7 @@ function nextCycleAvailablePlayers(info){
  const busy=activeTrainingPlayers();
  return info.names.filter(n=>state.present[n]!==false&&!busy.has(n));
 }
-function startNextSinglesCycle(){
+function startNextSinglesCycle(requestedMachine){
  const plan=state.trainingPlan;
  if(!plan){alert('Bitte zuerst einen Spielplan starten.');return;}
  const info=roundRobinStatus();
@@ -1329,7 +1429,7 @@ function startNextSinglesCycle(){
  plan.cycle=info.cycle+1;
  plan.phase='singles';
  persist();
- drawRound();
+ drawRound(requestedMachine);
 }
 function chooseWarmupDoubles(names,machines){
  const available=[...names];
@@ -1348,7 +1448,7 @@ function renderTrainingPlan(){
  const setup=document.getElementById('trainingSetup'),actions=document.getElementById('trainingActions'),board=document.getElementById('roundRobinBoard');
  if(!setup||!actions||!board)return;
  setup.hidden=!!plan;actions.hidden=!plan;
- if(!plan){board.innerHTML='<div class="plan-note">Heute noch kein Spielplan gestartet. Wähle oben <strong>Direkt Einzel</strong> oder <strong>Zuerst Doppel</strong>.</div>';return;}
+ if(!plan){board.innerHTML='<div class="plan-note">Heute noch kein Spielplan gestartet. Wähle oben <strong>Direkt Einzel</strong> oder <strong>Zuerst Doppel</strong>.</div>';renderMachineActions(null);return;}
  const info=roundRobinStatus();
  const busy=activeTrainingPlayers(),machines=freeMachines(),possibilities=availableSinglesCandidates(info);
  const openDoubles=openGames().filter(x=>(x.game.type||x.round.mode)==='doppel');
@@ -1367,7 +1467,7 @@ function renderTrainingPlan(){
   note=possibilities.length?'Einzel-Spielplan kann jetzt gestartet werden.':'Für das erste Einzel werden zwei freie Spieler gebraucht. Sobald ein Doppel endet, geht es weiter.';
  }else if(!possibilities.length){
   const unavailable=info.names.filter(n=>state.present[n]===false);
-  note=unavailable.length?'Noch Begegnungen offen. Abwesende Teilnehmer: '+unavailable.join(', ')+'. Bei Bedarf Teilnehmerliste aktualisieren.':'Es gibt gerade kein neues Einzel zwischen freien Spielern. Die übrigen Begegnungen können starten, sobald Spieler von einer laufenden Partie frei werden.';
+  note=unavailable.length?'Noch Begegnungen offen. Abwesende Teilnehmer: '+unavailable.join(', ')+'. Bei Bedarf Teilnehmerliste aktualisieren.':'Es gibt gerade kein neues Einzel zwischen freien Spielern. Ihr könnt am freien Automaten ein Zusatz-Einzel als Wiederholung spielen oder warten, bis andere Spieler frei werden.';
  }else note=machines.length===1?'Ein Automat ist frei: Die App kann dort die nächste faire Einzel-Begegnung starten.':'Beide Automaten frei: Die App lost bis zu zwei noch fehlende Einzel aus.';
  const done=info.done.size;
  const summary='<div class="plan-cycle">🎯 <strong>Einzel · Durchgang '+info.cycle+'</strong> <span>Jeder gegen jeden – danach beliebig weiterspielen</span></div>'+
@@ -1379,6 +1479,7 @@ function renderTrainingPlan(){
   return '<span class="plan-player'+status+'"><strong>'+escapePlanText(n)+'</strong> '+info.doneBy[n]+'/'+(info.names.length-1)+detail+'</span>';
  }).join('')+'</div>';
  board.innerHTML=summary+progress+warmup+'<div class="plan-note">'+note+'</div><strong class="small">Einzelbegegnungen je Spieler · Durchgang '+info.cycle+'</strong>'+playerLine;
+ renderMachineActions(info);
  const btn=document.getElementById('drawBtn');
  if(btn){
   if(complete){
@@ -1388,14 +1489,14 @@ function renderTrainingPlan(){
   }else{
    const canStart=plan.phase==='warmup-not-started'?freeTrainingPlayers().length>=4&&machines.length>0:possibilities.length>0&&machines.length>0;
    btn.disabled=!canStart;
-   btn.textContent=plan.phase==='warmup-not-started'?'👥 Doppel auslosen':isWarmup?'🎯 Mit Einzeln weitermachen':'🎲 Nächste Einzel auslosen';
+   btn.textContent=plan.phase==='warmup-not-started'?'👥 Doppel auslosen':isWarmup?'🎯 Mit Einzeln weitermachen':machines.length===1?'🎲 Nächstes Einzel auf Automat '+machines[0]+' auslosen':'🎲 Nächste Einzel auslosen';
    btn.onclick=drawRound;
   }
  }
 }
 function escapePlanText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-function drawRound(){
+function drawRound(requestedMachine){
  const plan=state.trainingPlan;
  if(!plan){alert("Bitte zuerst einen Spielplan starten.");return;}
  const now=roundRobinStatus();
@@ -1403,8 +1504,9 @@ function drawRound(){
   alert('Durchgang '+now.cycle+' ist abgeschlossen. Bitte mit „Weiter spielen“ den nächsten Durchgang starten.');
   return;
  }
- const machines=shufflePlayers(freeMachines());
- if(!machines.length){alert("Beide Automaten sind noch belegt.");return;}
+ const free=freeMachines();
+ const machines=requestedMachine===undefined?shufflePlayers(free):free.filter(m=>m===Number(requestedMachine));
+ if(!machines.length){alert('Der gewählte Automat ist noch belegt.');renderAll();return;}
  let games=[];
  if(plan.phase==="warmup"){
   // The warm-up doubles were created on the initial click. On the next click,
@@ -1506,7 +1608,7 @@ function changePlayer(roundId,gameIndex,slot,newName){
   }
   const next=[...g.players];next[slot]=newName;
   const candidate=pairKey(next[0],next[1]);
-  const already=state.rounds.some(rr=>rr.games.some(og=>og!==g&&(og.type||rr.mode)==="einzel"&&og.players.length===2&&(Number(og.roundRobinCycle)||1)===(Number(g.roundRobinCycle)||1)&&pairKey(og.players[0],og.players[1])===candidate));
+  const already=state.rounds.some(rr=>rr.games.some(og=>og!==g&&(og.type||rr.mode)==="einzel"&&og.players.length===2&&og.plannedRoundRobin&&(Number(og.roundRobinCycle)||1)===(Number(g.roundRobinCycle)||1)&&pairKey(og.players[0],og.players[1])===candidate));
   if(already){alert("Diese Einzelbegegnung wurde bereits ausgelost. Bitte eine andere Paarung wählen.");renderAll();return;}
  }
  if(state.rounds.some(rr=>rr.games.some(og=>og!==g&&!og.result&&(og.players||[]).includes(newName)))){
@@ -1568,9 +1670,9 @@ function renderRounds(){
    let config='<div class="game-config"><strong>Automat '+machine+'</strong>';
    // Fixture type is fixed for the structured tournament, but old free-mode
    // fixtures can still be changed individually.
-   if(!g.plannedRoundRobin&&!g.plannedWarmup&&!g.followUp){
+   if(!g.plannedRoundRobin&&!g.plannedWarmup&&!g.followUp&&!g.extraTrainingSingle){
     config+='<select class="game-type-select" data-type><option value="einzel" '+(type==='einzel'?'selected':'')+'>Einzel</option><option value="doppel" '+(type==='doppel'?'selected':'')+'>Doppel</option></select>';
-   }else{config+='<span class="badge">'+(type==='einzel'?'Einzel · jeder gegen jeden':'Doppel zum Einstieg')+'</span>';}
+   }else{config+='<span class="badge">'+(g.extraTrainingSingle?'Zusatz-Einzel':type==='einzel'?'Einzel · jeder gegen jeden':'Doppel zum Einstieg')+'</span>';}
    config+='</div><span class="game-status '+(done?'done':'open')+'">'+(done?'✓ beendet':'● offen')+'</span>';
    d.innerHTML='<div class="game-title">'+config+'</div>';
    const cls=s=>wl.w.includes(s)?' winner':wl.l.includes(s)?' loser':'';
@@ -1590,6 +1692,29 @@ function renderRounds(){
    const rs=d.querySelector('.result-select');
    rs.value=g.result;
    rs.onchange=()=>setResult(r.id,gi,rs.value);
+   // Show the next action right next to the finished machine's score.
+   if(done&&freeMachines().includes(machine)){
+    const later=state.rounds.some((rr,rj)=>(rj>ri)&&rr.games.some((other,oj)=>gameMachine(other,oj)===machine))
+     ||r.games.some((other,oj)=>oj>gi&&gameMachine(other,oj)===machine);
+    if(!later&&state.trainingPlan){
+     const info=roundRobinStatus();
+     const action=document.createElement('div');action.className='quick-machine-next';
+     const doneCycle=info.done.size===info.total&&!info.pending.size;
+     const options=availableSinglesCandidates(info);
+     const players=nextCycleAvailablePlayers(info);
+     if(!doneCycle&&options.length){
+      const btn=document.createElement('button');btn.className='secondary';btn.textContent='➕ Nächstes Einzel auf Automat '+machine+' auslosen';
+      btn.onclick=()=>drawSinglesOnMachine(machine);action.appendChild(btn);
+     }else if(!doneCycle&&players.length>=2){
+      const btn=document.createElement('button');btn.className='secondary';btn.textContent='🔁 Zusatz-Einzel auf Automat '+machine+' spielen';
+      btn.onclick=()=>addExtraSingleOnMachine(machine);action.appendChild(btn);
+     }else if(doneCycle&&players.length>=2){
+      const btn=document.createElement('button');btn.className='secondary';btn.textContent='🎲 Nächsten Durchgang starten';
+      btn.onclick=()=>startNextSinglesCycle(machine);action.appendChild(btn);
+     }
+     if(action.childNodes.length)d.appendChild(action);
+    }
+   }
    box.appendChild(d);
   });
   if(complete){finished++;finishedBox.appendChild(box)}
@@ -1834,7 +1959,7 @@ function renderBilling(){
  const freeM=freeMachines();
  overallStatus.className="status-top "+(open.length?"open":"done");
  if(!state.trainingPlan)overallStatus.textContent="Heute noch kein Spielplan gestartet";
- else if(open.length&&freeM.length===1)overallStatus.textContent="Automat "+freeM[0]+" ist frei · Nächste passende Begegnung möglich";
+ else if(open.length&&freeM.length===1)overallStatus.textContent="Automat "+freeM[0]+" ist frei · dort kann unabhängig weitergespielt werden";
  else if(open.length)overallStatus.textContent="Beide Automaten belegt · Ergebnisse eingeben, sobald ein Spiel fertig ist";
  else overallStatus.textContent="Beide Automaten frei · nächster Schritt im Spielplan";
 }
