@@ -1,20 +1,13 @@
-DC Hunters v32 – fairer „Jeder gegen jeden“-Spielplan
+DC Hunters v33 – Unbegrenzt weitere Einzel spielen
 
-Neu im Training:
-1. Anwesende auswählen.
-2. „Direkt mit Einzel“ oder „Zuerst Doppel“ drücken.
-3. Ergebnisse eintragen. Danach „Nächste Einzel auslosen“ klicken.
-4. Jede Einzelpaarung wird maximal einmal ausgelost. Fortschritt 0/N wird angezeigt.
-5. Spieler mit weniger Einsätzen und längeren Pausen werden bevorzugt.
-6. Sobald ein Automat frei ist, kann dort ein neues, noch fehlendes Einzel starten.
-7. Wenn nur zwei Spieler frei sind, die gegeneinander bereits gespielt haben,
-   muss auf andere Spieler gewartet werden. Die App erklärt diesen Fall.
-8. Die Teilnehmer können bei Zu-/Abgängen bewusst aktualisiert werden.
-9. Alte Ergebnisse, Abrechnung, Mannschaftskasse, Gemeinschaftsspiele,
-   Freundschaftsspiele, Archiv und PDF bleiben erhalten.
+Was geändert wurde:
+- Nach Abschluss der Jeder-gegen-jeden-Paarungen erscheint „Weiter spielen – Durchgang 2 starten“.
+- Der neue Durchgang beginnt wieder mit allen Einzelpaarungen, ohne dass bisherige Ergebnisse, Kosten, Zahlungen oder Statistiken gelöscht werden.
+- Beliebig viele weitere Durchgänge (3, 4, 5 usw.) sind möglich.
+- Pro Durchgang wird jede Einzelpaarung nur einmal angesetzt.
+- Die fairere Spielerauswahl und die freien Automaten bleiben erhalten.
+- Im Archiv und in der PDF bleibt der ganze Trainingstag erhalten.
+- Alte v32 Trainingsdaten bleiben kompatibel (sie zählen als Durchgang 1).
 
-Bei 6 Spielern: 15 verschiedene Einzel. Doppel zum Einstieg zählt nicht zu
- diesen 15 Einzelpaarungen.
-
-GitHub: alle Dateien der ZIP-Datei hochladen/ersetzen. Anzeige oben: v32.
-Hinweis: Daten werden weiterhin nur je Gerät lokal gespeichert.
+GitHub: alle Dateien dieses ZIP-Archivs hochladen/ersetzen und prüfen, dass oben v33 steht.
+Wichtig: Daten sind weiterhin lokal pro Gerät gespeichert; keine Cloud-Synchronisierung.

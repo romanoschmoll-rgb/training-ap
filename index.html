@@ -696,7 +696,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 }
 
 
-/* v32: the daily plan is prominent and the two start paths are easy to choose. */
+/* v33: the daily plan is prominent and the two start paths are easy to choose. */
 .training-setup{padding:9px 0 5px}
 .start-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 4px}
 .start-option{min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;border:1px solid #c9d8e6;border-radius:17px;background:#f4f8fc;color:#16364e;padding:16px;text-align:left;box-shadow:0 6px 16px rgba(10,32,55,.06);cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
@@ -705,6 +705,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .training-actions[hidden],.training-setup[hidden]{display:none!important}
 .roster-update{margin-top:9px;background:transparent;border:0;text-decoration:underline;color:#4f6979;font-size:12px;cursor:pointer;padding:7px}
 .roundrobin-board{margin-top:15px}
+.plan-cycle{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:12px 14px;border:1px solid #d5b55c;border-radius:13px;background:#fff9e7;color:#614712}
+.plan-cycle strong{font-size:15px}.plan-cycle span{font-size:12px;color:#65563b}
 .plan-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .plan-stat{padding:13px;border-radius:14px;border:1px solid #d5e0e9;background:#f5f8fc}
 .plan-stat span{display:block;color:#546a7b;font-size:12px}.plan-stat strong{font-size:25px;display:block;margin-top:3px;color:#142d40}
@@ -722,7 +724,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 </style>
 </head>
 <body>
-<header><img src="apple-touch-icon.png" alt="DC Hunters Logo"><div class="brand-text"><div class="brand-title">DC Hunters <span class="version">v32</span></div><div class="brand-subtitle">TRAINING · SPIELE · VEREINSKASSE</div></div></header>
+<header><img src="apple-touch-icon.png" alt="DC Hunters Logo"><div class="brand-text"><div class="brand-title">DC Hunters <span class="version">v33</span></div><div class="brand-subtitle">TRAINING · SPIELE · VEREINSKASSE</div></div></header>
 <main>
 <div class="app-switch no-print">
 <button id="trainingViewBtn" class="active" onclick="showAppView('training')">🎯 Training</button>
@@ -774,7 +776,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
  <button class="roster-update" type="button" onclick="updateTrainingPlanPlayers()">Teilnehmerliste aktualisieren</button>
 </div>
 <div class="roundrobin-board" id="roundRobinBoard" aria-live="polite"></div>
-<p class="small plan-help">Die App verteilt neue, noch fehlende Einzelpaarungen auf freie Automaten. Läuft ein Doppel länger, werden nur die übrigen freien Spieler berücksichtigt. Doppelergebnisse zählen nicht als Einzelbegegnung.</p>
+<p class="small plan-help">Die App plant jede Einzelpaarung pro Durchgang einmal. Nach dem letzten Einzel kannst du einen neuen Durchgang starten und beliebig lange weiterspielen. Ergebnisse und Zahlungen bleiben erhalten. Läuft ein Doppel länger, bleiben die übrigen Spieler auf dem freien Automaten einsatzfähig.</p>
 </section>
 
 <section class="card">
@@ -1219,6 +1221,7 @@ function freeTrainingPlayers(){
 // A double is a warm-up and never satisfies one of the round-robin pairs.
 function roundRobinStatus(plan=state.trainingPlan,rounds=state.rounds){
  if(!plan||!Array.isArray(plan.players))return null;
+ const cycle=Math.max(1,Number(plan.cycle)||1);
  const names=[...new Set(plan.players)].filter(Boolean);
  const roster=new Set(names),done=new Set(),pending=new Set();
  const assigned=Object.fromEntries(names.map(n=>[n,0]));
@@ -1226,10 +1229,13 @@ function roundRobinStatus(plan=state.trainingPlan,rounds=state.rounds){
  const last=Object.fromEntries(names.map(n=>[n,-1]));
  let seq=0;
  (rounds||[]).forEach(r=>(r.games||[]).forEach(g=>{
+  // Old v32 games have no roundRobinCycle field; they belong to the first cycle.
+  // Later cycles only see their own games, so each pairing may be repeated once per cycle.
+  if((Number(g.roundRobinCycle)||1)!==cycle)return;
   const people=(g.players||[]).filter(n=>roster.has(n));
   people.forEach(n=>{assigned[n]++;last[n]=seq});
   seq++;
-  if((g.type||r.mode)!=="einzel"||(g.players||[]).length!==2)return;
+  if((g.type||r.mode)!=='einzel'||(g.players||[]).length!==2)return;
   const [a,b]=g.players;
   if(a===b||!roster.has(a)||!roster.has(b))return;
   const k=pairKey(a,b);
@@ -1244,7 +1250,7 @@ function roundRobinStatus(plan=state.trainingPlan,rounds=state.rounds){
  });
  done.forEach(k=>pending.delete(k));
  const total=names.length*(names.length-1)/2;
- return{names,roster,done,pending,total,assigned,last,seq,doneBy,remaining:Math.max(0,total-done.size-pending.size)};
+ return{cycle,names,roster,done,pending,total,assigned,last,seq,doneBy,remaining:Math.max(0,total-done.size-pending.size)};
 }
 function availableSinglesCandidates(info){
  if(!info)return[];
@@ -1287,7 +1293,7 @@ function startTrainingPlan(choice){
  const names=shufflePlayers(allPlayers().filter(n=>state.present[n]!==false));
  if(names.length<2){alert("Für ein Training müssen mindestens zwei Spieler anwesend sein.");return;}
  if(choice==="doppel"&&names.length<4){alert("Für ein Doppel müssen mindestens vier Spieler anwesend sein. Bitte direkt mit Einzel starten.");return;}
- state.trainingPlan={players:names,start:choice,phase:choice==="doppel"?"warmup-not-started":"singles",createdAt:new Date().toISOString()};
+ state.trainingPlan={players:names,start:choice,phase:choice==="doppel"?"warmup-not-started":"singles",cycle:1,createdAt:new Date().toISOString()};
  persist();drawRound();
 }
 function updateTrainingPlanPlayers(){
@@ -1303,6 +1309,28 @@ function updateTrainingPlanPlayers(){
  state.trainingPlan.players=shufflePlayers(selected);
  persist();renderAll();
 }
+function nextCycleAvailablePlayers(info){
+ const busy=activeTrainingPlayers();
+ return info.names.filter(n=>state.present[n]!==false&&!busy.has(n));
+}
+function startNextSinglesCycle(){
+ const plan=state.trainingPlan;
+ if(!plan){alert('Bitte zuerst einen Spielplan starten.');return;}
+ const info=roundRobinStatus();
+ if(info.done.size<info.total||info.pending.size){
+  alert('In diesem Durchgang sind noch Einzelbegegnungen offen.');return;
+ }
+ if(!freeMachines().length){
+  alert('Beide Automaten sind noch belegt. Sobald ein Automat frei ist, geht es weiter.');return;
+ }
+ if(nextCycleAvailablePlayers(info).length<2){
+  alert('Für den nächsten Durchgang werden mindestens zwei freie Teilnehmer benötigt.');return;
+ }
+ plan.cycle=info.cycle+1;
+ plan.phase='singles';
+ persist();
+ drawRound();
+}
 function chooseWarmupDoubles(names,machines){
  const available=[...names];
  const games=[];
@@ -1317,39 +1345,52 @@ function chooseWarmupDoubles(names,machines){
 }
 function renderTrainingPlan(){
  const plan=state.trainingPlan;
- const setup=document.getElementById("trainingSetup"),actions=document.getElementById("trainingActions"),board=document.getElementById("roundRobinBoard");
+ const setup=document.getElementById('trainingSetup'),actions=document.getElementById('trainingActions'),board=document.getElementById('roundRobinBoard');
  if(!setup||!actions||!board)return;
  setup.hidden=!!plan;actions.hidden=!plan;
  if(!plan){board.innerHTML='<div class="plan-note">Heute noch kein Spielplan gestartet. Wähle oben <strong>Direkt Einzel</strong> oder <strong>Zuerst Doppel</strong>.</div>';return;}
  const info=roundRobinStatus();
  const busy=activeTrainingPlayers(),machines=freeMachines(),possibilities=availableSinglesCandidates(info);
- const openDoubles=openGames().filter(x=>(x.game.type||x.round.mode)==="doppel");
- const isWarmup=plan.phase==="warmup"||plan.phase==="warmup-not-started";
- const warmup=plan.start==="doppel"?'<div class="plan-note">👥 Doppel zum Start: '+(openDoubles.length?'Es läuft noch '+openDoubles.length+' Doppel.':'Das Doppel ist beendet.')+(plan.phase==="singles"?' Der Einzel-Spielplan läuft bereits.':' Mit dem nächsten Klick beginnt der Einzel-Spielplan. Bei freien Spielern ist das auch schon während des Doppels möglich.')+'</div>':'';
+ const openDoubles=openGames().filter(x=>(x.game.type||x.round.mode)==='doppel');
+ const isWarmup=plan.phase==='warmup'||plan.phase==='warmup-not-started';
+ const complete=info.done.size===info.total&&info.pending.size===0;
+ const readyNext=nextCycleAvailablePlayers(info).length>=2;
+ const warmup=plan.start==='doppel'&&info.cycle===1?'<div class="plan-note">👥 Doppel zum Start: '+(openDoubles.length?'Es läuft noch '+openDoubles.length+' Doppel.':'Das Doppel ist beendet.')+(plan.phase==='singles'?' Der Einzel-Spielplan läuft bereits.':' Mit dem nächsten Klick beginnt der Einzel-Spielplan. Bei freien Spielern ist das auch schon während des Doppels möglich.')+'</div>':'';
  let note='';
- if(info.done.size>=info.total){note='✅ Alle '+info.total+' Einzel-Begegnungen abgeschlossen. Jeder hat gegen jeden gespielt.';}
- else if(!machines.length){note='Beide Automaten sind derzeit belegt. Sobald ein Ergebnis eingetragen ist, kann weiter ausgelost werden.';}
- else if(isWarmup){
+ if(complete){
+  note='✅ Durchgang '+info.cycle+' ist geschafft: Alle '+info.total+' Einzelpaarungen sind gespielt. <strong>Ihr könnt direkt weiterspielen!</strong> Mit dem gelben Button beginnt Durchgang '+(info.cycle+1)+'. Alle bisherigen Ergebnisse und Zahlungen bleiben erhalten.';
+  if(!machines.length)note+=' Aktuell sind beide Automaten noch belegt.';
+  else if(!readyNext)note+=' Für den Start werden zwei freie Spieler aus dem Spielplan benötigt.';
+ }else if(!machines.length){
+  note='Beide Automaten sind derzeit belegt. Sobald ein Ergebnis eingetragen ist, kann weiter ausgelost werden.';
+ }else if(isWarmup){
   note=possibilities.length?'Einzel-Spielplan kann jetzt gestartet werden.':'Für das erste Einzel werden zwei freie Spieler gebraucht. Sobald ein Doppel endet, geht es weiter.';
  }else if(!possibilities.length){
   const unavailable=info.names.filter(n=>state.present[n]===false);
   note=unavailable.length?'Noch Begegnungen offen. Abwesende Teilnehmer: '+unavailable.join(', ')+'. Bei Bedarf Teilnehmerliste aktualisieren.':'Es gibt gerade kein neues Einzel zwischen freien Spielern. Die übrigen Begegnungen können starten, sobald Spieler von einer laufenden Partie frei werden.';
  }else note=machines.length===1?'Ein Automat ist frei: Die App kann dort die nächste faire Einzel-Begegnung starten.':'Beide Automaten frei: Die App lost bis zu zwei noch fehlende Einzel aus.';
  const done=info.done.size;
- const summary='<div class="plan-stats"><div class="plan-stat"><span>Einzel geschafft</span><strong>'+done+' / '+info.total+'</strong></div><div class="plan-stat"><span>Gerade offen</span><strong>'+info.pending.size+'</strong></div><div class="plan-stat"><span>Noch nicht angesetzt</span><strong>'+info.remaining+'</strong></div></div>';
- const progress='<div class="plan-progress" role="progressbar" aria-label="Fortschritt jeder gegen jeden" aria-valuenow="'+done+'" aria-valuemin="0" aria-valuemax="'+info.total+'"><span style="width:'+(info.total?Math.round(done/info.total*100):0)+'%"></span></div>';
+ const summary='<div class="plan-cycle">🎯 <strong>Einzel · Durchgang '+info.cycle+'</strong> <span>Jeder gegen jeden – danach beliebig weiterspielen</span></div>'+
+   '<div class="plan-stats"><div class="plan-stat"><span>Einzel geschafft</span><strong>'+done+' / '+info.total+'</strong></div><div class="plan-stat"><span>Gerade offen</span><strong>'+info.pending.size+'</strong></div><div class="plan-stat"><span>Noch nicht angesetzt</span><strong>'+info.remaining+'</strong></div></div>';
+ const progress='<div class="plan-progress" role="progressbar" aria-label="Fortschritt jeder gegen jeden, Durchgang '+info.cycle+'" aria-valuenow="'+done+'" aria-valuemin="0" aria-valuemax="'+info.total+'"><span style="width:'+(info.total?Math.round(done/info.total*100):0)+'%"></span></div>';
  const playerLine='<div class="plan-players">'+info.names.map(n=>{
   const status=busy.has(n)?' playing':' waiting';
   const detail=state.present[n]===false?' (abwesend)':busy.has(n)?' (spielt)':'';
   return '<span class="plan-player'+status+'"><strong>'+escapePlanText(n)+'</strong> '+info.doneBy[n]+'/'+(info.names.length-1)+detail+'</span>';
  }).join('')+'</div>';
- board.innerHTML=summary+progress+warmup+'<div class="plan-note">'+note+'</div><strong class="small">Einzelbegegnungen je Spieler</strong>'+playerLine;
+ board.innerHTML=summary+progress+warmup+'<div class="plan-note">'+note+'</div><strong class="small">Einzelbegegnungen je Spieler · Durchgang '+info.cycle+'</strong>'+playerLine;
  const btn=document.getElementById('drawBtn');
  if(btn){
-  const canStart=plan.phase==="warmup-not-started"?freeTrainingPlayers().length>=4&&machines.length>0:possibilities.length>0&&machines.length>0&&done<info.total;
-  btn.disabled=!canStart;
-  btn.textContent=plan.phase==="warmup-not-started"?'👥 Doppel erneut auslosen':isWarmup?'🎯 Mit Einzeln weitermachen':'🎲 Nächste Einzel auslosen';
-  if(done>=info.total)btn.textContent='✓ Jeder gegen jeden abgeschlossen';
+  if(complete){
+   btn.disabled=!machines.length||!readyNext;
+   btn.textContent='🎲 Weiter spielen – Durchgang '+(info.cycle+1)+' starten';
+   btn.onclick=startNextSinglesCycle;
+  }else{
+   const canStart=plan.phase==='warmup-not-started'?freeTrainingPlayers().length>=4&&machines.length>0:possibilities.length>0&&machines.length>0;
+   btn.disabled=!canStart;
+   btn.textContent=plan.phase==='warmup-not-started'?'👥 Doppel auslosen':isWarmup?'🎯 Mit Einzeln weitermachen':'🎲 Nächste Einzel auslosen';
+   btn.onclick=drawRound;
+  }
  }
 }
 function escapePlanText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1357,6 +1398,11 @@ function escapePlanText(value){return String(value).replace(/[&<>"']/g,c=>({'&':
 function drawRound(){
  const plan=state.trainingPlan;
  if(!plan){alert("Bitte zuerst einen Spielplan starten.");return;}
+ const now=roundRobinStatus();
+ if(now&&now.done.size===now.total&&now.pending.size===0){
+  alert('Durchgang '+now.cycle+' ist abgeschlossen. Bitte mit „Weiter spielen“ den nächsten Durchgang starten.');
+  return;
+ }
  const machines=shufflePlayers(freeMachines());
  if(!machines.length){alert("Beide Automaten sind noch belegt.");return;}
  let games=[];
@@ -1371,7 +1417,7 @@ function drawRound(){
  if(!games.length){
   const info=roundRobinStatus();
   const chosen=pickFairSingles(info,machines.length);
-  games=chosen.map((pair,i)=>({type:"einzel",players:pair,result:"",machine:machines[i],plannedRoundRobin:true}));
+  games=chosen.map((pair,i)=>({type:"einzel",players:pair,result:"",machine:machines[i],plannedRoundRobin:true,roundRobinCycle:Math.max(1,Number(plan.cycle)||1)}));
  }
  if(!games.length){persist();renderAll();alert("Gerade ist keine neue Begegnung zwischen freien Spielern möglich. Bitte ein laufendes Spiel abschließen.");return;}
  state.rounds.push({id:Math.max(Date.now(),0,...state.rounds.map(r=>Number(r.id)||0))+1,mode:games[0].type,games,pauses:[]});
@@ -1460,7 +1506,7 @@ function changePlayer(roundId,gameIndex,slot,newName){
   }
   const next=[...g.players];next[slot]=newName;
   const candidate=pairKey(next[0],next[1]);
-  const already=state.rounds.some(rr=>rr.games.some(og=>og!==g&&(og.type||rr.mode)==="einzel"&&og.players.length===2&&pairKey(og.players[0],og.players[1])===candidate));
+  const already=state.rounds.some(rr=>rr.games.some(og=>og!==g&&(og.type||rr.mode)==="einzel"&&og.players.length===2&&(Number(og.roundRobinCycle)||1)===(Number(g.roundRobinCycle)||1)&&pairKey(og.players[0],og.players[1])===candidate));
   if(already){alert("Diese Einzelbegegnung wurde bereits ausgelost. Bitte eine andere Paarung wählen.");renderAll();return;}
  }
  if(state.rounds.some(rr=>rr.games.some(og=>og!==g&&!og.result&&(og.players||[]).includes(newName)))){
@@ -1512,7 +1558,8 @@ function renderRounds(){
   box.className=complete?'round round-done':'round round-open';
   const label=complete?'✓ Abgeschlossen':'● Offen / läuft';
   const roundTitle=r.games.every(g=>(g.type||r.mode)==='doppel')?'Doppel':'Einzel';
-  box.innerHTML='<div class="round-head"><span>Auslosung '+(ri+1)+' · '+roundTitle+'</span><span class="round-state '+(complete?'done':'open')+'">'+label+'</span></div>';
+  const cycleBadge=r.games.some(g=>g.plannedRoundRobin)?' · Durchgang '+(Number(r.games.find(g=>g.plannedRoundRobin).roundRobinCycle)||1):'';
+  box.innerHTML='<div class="round-head"><span>Auslosung '+(ri+1)+' · '+roundTitle+cycleBadge+'</span><span class="round-state '+(complete?'done':'open')+'">'+label+'</span></div>';
   r.games.forEach((g,gi)=>{
    const type=g.type||r.mode;
    const machine=gameMachine(g,gi);
@@ -1929,7 +1976,7 @@ function renderLongTermRanking(){
 function pdfEscape(s){return String(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)").replace(/[äÄ]/g,"ae").replace(/[öÖ]/g,"oe").replace(/[üÜ]/g,"ue").replace(/ß/g,"ss").replace(/€/g,"EUR")}
 function pdfLinesFromSnapshot(snap){
  const lines=["DC HUNTERS - TRAININGSBERICHT","Trainingstag: "+new Date(snap.date+"T12:00:00").toLocaleDateString("de-DE"),"","SPIELE"];
- if(snap.trainingPlan){const info=roundRobinStatus(snap.trainingPlan,snap.rounds);lines.push('Einzel jeder gegen jeden: '+info.done.size+' / '+info.total+' abgeschlossen','Teilnehmer: '+info.names.join(', '),'');}
+ if(snap.trainingPlan){const info=roundRobinStatus(snap.trainingPlan,snap.rounds);lines.push('Einzel jeder gegen jeden - Durchgang '+info.cycle+': '+info.done.size+' / '+info.total+' abgeschlossen','Teilnehmer: '+info.names.join(', '),'');}
  snap.rounds.forEach((r,ri)=>{
   const roundTitle=r.mode==="mixed"?"Gemischt / frei":r.mode==="einzel"?"Einzel":"Doppel";
   lines.push("Runde "+(ri+1)+" - "+roundTitle);
